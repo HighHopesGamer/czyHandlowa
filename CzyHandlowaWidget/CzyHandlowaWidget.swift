@@ -1,0 +1,190 @@
+import WidgetKit
+import SwiftUI
+
+// MARK: - Dane
+
+struct SundayEntry: TimelineEntry {
+    let date: Date
+    let status: SundayStatus
+}
+
+struct SundayProvider: TimelineProvider {
+    func placeholder(in context: Context) -> SundayEntry {
+        SundayEntry(date: .now, status: SundayStatus())
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (SundayEntry) -> Void) {
+        completion(SundayEntry(date: .now, status: SundayStatus()))
+    }
+
+    /// Wpis na teraz + po jednym na każdą kolejną północ (8 dni), potem odświeżenie.
+    func getTimeline(in context: Context, completion: @escaping (Timeline<SundayEntry>) -> Void) {
+        let cal = TradingSundays.calendar
+        let now = Date.now
+        var entries = [SundayEntry(date: now, status: SundayStatus(now: now))]
+        let today = cal.startOfDay(for: now)
+        for offset in 1...8 {
+            if let midnight = cal.date(byAdding: .day, value: offset, to: today) {
+                entries.append(SundayEntry(date: midnight, status: SundayStatus(now: midnight)))
+            }
+        }
+        completion(Timeline(entries: entries, policy: .atEnd))
+    }
+}
+
+// MARK: - Widoki
+
+struct CzyHandlowaWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SundayEntry
+
+    private var status: SundayStatus { entry.status }
+    private var fg: Color { Theme.foreground(isTrading: status.isTrading) }
+
+    var body: some View {
+        Group {
+            switch family {
+            case .systemMedium: medium
+            case .systemLarge: large
+            default: small
+            }
+        }
+        .foregroundStyle(fg)
+        .containerBackground(for: .widget) {
+            Theme.background(isTrading: status.isTrading)
+        }
+    }
+
+    private var sundayHeader: String {
+        status.isToday ? "Dziś niedziela" : "Niedziela \(SundayStatus.shortDate(status.upcomingSunday))"
+    }
+
+    // Mały: tylko najważniejsze.
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(sundayHeader)
+                .font(.caption.weight(.semibold))
+                .opacity(0.8)
+            Spacer(minLength: 0)
+            Image(systemName: Theme.symbol(isTrading: status.isTrading))
+                .font(.title2.weight(.semibold))
+            Text(status.statusTitle)
+                .font(.system(.title3, design: .rounded).weight(.heavy))
+                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+            Text(status.upcomingLabel)
+                .font(.caption)
+                .opacity(0.8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    // Średni: status + następna handlowa.
+    private var medium: some View {
+        HStack(spacing: 16) {
+            small
+            Rectangle()
+                .fill(fg.opacity(0.25))
+                .frame(width: 1)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Następna handlowa")
+                    .font(.caption.weight(.semibold))
+                    .opacity(0.8)
+                Spacer(minLength: 0)
+                if let next = status.nextTrading, let days = status.daysToNextTrading {
+                    Text(SundayStatus.longDate(next))
+                        .font(.system(.title2, design: .rounded).weight(.bold))
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                    Text(SundayStatus.daysText(days))
+                        .font(.caption)
+                        .opacity(0.8)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+
+    // Duży: status + lista najbliższych niedziel handlowych.
+    private var large: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(sundayHeader)
+                        .font(.subheadline.weight(.semibold))
+                        .opacity(0.8)
+                    Text(status.statusTitle)
+                        .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                    Text(status.statusSubtitle)
+                        .font(.subheadline)
+                        .opacity(0.85)
+                }
+                Spacer()
+                Image(systemName: Theme.symbol(isTrading: status.isTrading))
+                    .font(.largeTitle.weight(.semibold))
+            }
+            Rectangle().fill(fg.opacity(0.25)).frame(height: 1)
+            Text("Najbliższe niedziele handlowe")
+                .font(.caption.weight(.semibold))
+                .opacity(0.8)
+            ForEach(upcomingTrading(limit: 5), id: \.self) { day in
+                HStack {
+                    Text(SundayStatus.longDate(day))
+                        .font(.body.weight(.semibold))
+                    Spacer()
+                    Text(SundayStatus.daysText(TradingSundays.daysBetween(entry.date, day)))
+                        .font(.subheadline)
+                        .opacity(0.8)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func upcomingTrading(limit: Int) -> [Date] {
+        var result: [Date] = []
+        let today = TradingSundays.calendar.startOfDay(for: entry.date)
+        var cursor = TradingSundays.calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        while result.count < limit, let next = TradingSundays.nextTradingSunday(after: cursor) {
+            result.append(next)
+            cursor = next
+        }
+        return result
+    }
+}
+
+// MARK: - Widget
+
+struct CzyHandlowaWidget: Widget {
+    let kind = "CzyHandlowaWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: SundayProvider()) { entry in
+            CzyHandlowaWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Czy handlowa?")
+        .description("Czy najbliższa niedziela jest handlowa i kiedy następna.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+#Preview(as: .systemSmall) {
+    CzyHandlowaWidget()
+} timeline: {
+    SundayEntry(date: .now, status: SundayStatus())
+    SundayEntry(date: .now, status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!))
+}
+
+#Preview(as: .systemMedium) {
+    CzyHandlowaWidget()
+} timeline: {
+    SundayEntry(date: .now, status: SundayStatus())
+}
+
+#Preview(as: .systemLarge) {
+    CzyHandlowaWidget()
+} timeline: {
+    SundayEntry(date: .now, status: SundayStatus())
+}
