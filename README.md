@@ -67,7 +67,7 @@ czyHandlowa/
 │   ├── ContentView.swift     # główny ekran
 │   ├── AppIconManager.swift  # przełączanie ikony czerwona/zielona
 │   ├── AppLinks.swift        # adresy polityki prywatności i wsparcia
-│   └── Assets.xcassets       # ikony AppIcon (czerwona) i AppIconGreen (zielona)
+│   └── Assets.xcassets       # ikony AppIcon (zielona, domyślna) i AppIconRed (czerwona)
 ├── czyHandlowaWidget/        # widget na ekran główny
 │   ├── czyHandlowaWidget.swift
 │   └── czyHandlowaWidgetBundle.swift
