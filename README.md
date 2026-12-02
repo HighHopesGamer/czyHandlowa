@@ -45,6 +45,7 @@ Data Wielkanocy jest wyznaczana algorytmem Meeusa/Jonesa/Butchera. Wyniki zgadza
 
 1. Sklonuj repozytorium i otwórz `czyHandlowa.xcodeproj`.
 2. W **Signing & Capabilities** wybierz swój Team (Apple ID). Wystarczy darmowe konto.
+   Jeśli budujesz projekt na własnym koncie, zmień też identyfikatory `com.bartoszholecko.czyhandlowa` (aplikacja) i `com.bartoszholecko.czyhandlowa.widget` (widget) na własne. Identyfikator widgetu musi zaczynać się od identyfikatora aplikacji.
 3. Wybierz schemat **czyHandlowa** i symulator albo podłączonego iPhone'a.
 4. Uruchom aplikację (⌘R).
 
