@@ -80,8 +80,14 @@ struct StatusScreen: View {
                     .padding(.vertical, 20)
                     .background(fg.opacity(0.10), in: .rect(cornerRadius: 24))
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 16)
                 }
+
+                Link("Polityka prywatności", destination: AppLinks.privacyPolicy)
+                    .font(.footnote)
+                    .underline()
+                    .opacity(0.7)
+                    .padding(.bottom, 4)
             }
             .foregroundStyle(fg)
             .padding()

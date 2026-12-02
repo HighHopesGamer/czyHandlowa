@@ -38,8 +38,15 @@ Data Wielkanocy jest wyznaczana algorytmem Meeusa/Jonesa/Butchera. Wyniki zgadza
 
 ## Wymagania
 
-- iOS 26.0 lub nowszy
+- iPhone z iOS 26.0 lub nowszym (aplikacja działa tylko na iPhonie, w orientacji pionowej)
 - Xcode 27
+
+## Strony aplikacji
+
+Folder `docs/` zawiera strony publikowane przez GitHub Pages, wymagane przez App Store:
+
+- [Polityka prywatności](https://highhopesgamer.github.io/czyHandlowa/privacy.html) – link jest też w aplikacji
+- [Wsparcie](https://highhopesgamer.github.io/czyHandlowa/support.html)
 
 ## Uruchomienie
 
@@ -59,13 +66,15 @@ czyHandlowa/
 │   ├── MyApp.swift           # punkt wejścia
 │   ├── ContentView.swift     # główny ekran
 │   ├── AppIconManager.swift  # przełączanie ikony czerwona/zielona
+│   ├── AppLinks.swift        # adresy polityki prywatności i wsparcia
 │   └── Assets.xcassets       # ikony AppIcon (czerwona) i AppIconGreen (zielona)
 ├── czyHandlowaWidget/        # widget na ekran główny
 │   ├── czyHandlowaWidget.swift
 │   └── czyHandlowaWidgetBundle.swift
-└── Shared/                   # kod wspólny dla aplikacji i widgetu
-    ├── TradingSundays.swift  # reguły i wyliczanie niedziel handlowych
-    └── Theme.swift           # kolory i symbole
+├── Shared/                   # kod wspólny dla aplikacji i widgetu
+│   ├── TradingSundays.swift  # reguły i wyliczanie niedziel handlowych
+│   └── Theme.swift           # kolory i symbole
+└── docs/                     # strony WWW: polityka prywatności, wsparcie
 ```
 
 ## Ograniczenia
