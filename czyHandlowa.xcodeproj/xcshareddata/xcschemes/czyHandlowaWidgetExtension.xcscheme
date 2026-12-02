@@ -17,8 +17,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "B444AB6630C095E20027DF89"
-               BuildableName = "CzyHandlowaWidgetExtension.appex"
-               ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+               BuildableName = "czyHandlowaWidgetExtension.appex"
+               ReferencedContainer = "container:czyHandlowa.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,8 +30,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "000000000000000100000000"
-               BuildableName = "CzyHandlowa2026.app"
-               ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+               BuildableName = "czyHandlowa.app"
+               ReferencedContainer = "container:czyHandlowa.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -62,16 +62,16 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "B444AB6630C095E20027DF89"
-            BuildableName = "CzyHandlowaWidgetExtension.appex"
-            ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+            BuildableName = "czyHandlowaWidgetExtension.appex"
+            ReferencedContainer = "container:czyHandlowa.xcodeproj">
          </BuildableReference>
       </RemoteRunnable>
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "CzyHandlowa2026.app"
-            ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+            BuildableName = "czyHandlowa.app"
+            ReferencedContainer = "container:czyHandlowa.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <EnvironmentVariables>
@@ -105,8 +105,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "CzyHandlowa2026.app"
-            ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+            BuildableName = "czyHandlowa.app"
+            ReferencedContainer = "container:czyHandlowa.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

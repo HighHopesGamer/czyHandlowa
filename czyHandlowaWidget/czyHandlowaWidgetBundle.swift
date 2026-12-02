@@ -1,6 +1,6 @@
 //
-//  CzyHandlowaWidgetBundle.swift
-//  CzyHandlowaWidget
+//  czyHandlowaWidgetBundle.swift
+//  czyHandlowaWidget
 //
 //  Created by Bartosz Holecko on 02/12/2026.
 //

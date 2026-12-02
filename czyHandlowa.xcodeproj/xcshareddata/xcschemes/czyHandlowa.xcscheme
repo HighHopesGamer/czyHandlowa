@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "000000000000000100000000"
-               BuildableName = "CzyHandlowa2026.app"
-               ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+               BuildableName = "czyHandlowa.app"
+               ReferencedContainer = "container:czyHandlowa.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,8 +45,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "CzyHandlowa2026.app"
-            ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+            BuildableName = "czyHandlowa.app"
+            ReferencedContainer = "container:czyHandlowa.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -61,8 +61,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000100000000"
-            BuildableName = "CzyHandlowa2026.app"
-            ReferencedContainer = "container:CzyHandlowa2026.xcodeproj">
+            BuildableName = "czyHandlowa.app"
+            ReferencedContainer = "container:czyHandlowa.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
