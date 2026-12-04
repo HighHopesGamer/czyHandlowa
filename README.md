@@ -14,6 +14,7 @@ Po otwarciu aplikacja pokazuje status najbliższej niedzieli i datę następnej 
   - mały: status najbliższej niedzieli,
   - średni: status i następna niedziela handlowa,
   - duży: status i lista pięciu najbliższych niedziel handlowych.
+- **Tryb ciemny.** Ciemna zieleń i ciemna czerwień w aplikacji i widgecie. Przycisk ustawień (zębatka) w prawym górnym rogu pozwala wybrać tryb: Automatyczny (domyślny, zgodny z systemem), Jasny lub Ciemny. Widget respektuje wybór z aplikacji (wspólne ustawienia przez App Group).
 - **Działa całkowicie offline.** Nie wymaga internetu ani zewnętrznego API.
 
 ## Jak liczone są niedziele handlowe
@@ -67,12 +68,14 @@ czyHandlowa/
 │   ├── ContentView.swift     # główny ekran
 │   ├── AppIconManager.swift  # przełączanie ikony czerwona/zielona
 │   ├── AppLinks.swift        # adresy polityki prywatności i wsparcia
+│   ├── AppearanceSettings.swift # pop-up wyboru trybu wyglądu
 │   └── Assets.xcassets       # ikony AppIcon (zielona, domyślna) i AppIconRed (czerwona)
 ├── czyHandlowaWidget/        # widget na ekran główny
 │   ├── czyHandlowaWidget.swift
 │   └── czyHandlowaWidgetBundle.swift
 ├── Shared/                   # kod wspólny dla aplikacji i widgetu
 │   ├── TradingSundays.swift  # reguły i wyliczanie niedziel handlowych
+│   ├── AppearanceMode.swift  # tryb wyglądu i wspólne ustawienia (App Group)
 │   └── Theme.swift           # kolory i symbole
 └── docs/                     # strony WWW: polityka prywatności, wsparcie
 ```

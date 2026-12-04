@@ -36,10 +36,13 @@ struct SundayProvider: TimelineProvider {
 
 struct CzyHandlowaWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var colorScheme
     let entry: SundayEntry
 
     private var status: SundayStatus { entry.status }
-    private var fg: Color { Theme.foreground(isTrading: status.isTrading) }
+    /// Uwzględnia tryb wybrany w aplikacji (Automatyczny / Jasny / Ciemny).
+    private var isDark: Bool { AppearanceMode.current.isDark(systemIsDark: colorScheme == .dark) }
+    private var fg: Color { Theme.foreground(isTrading: status.isTrading, dark: isDark) }
 
     var body: some View {
         Group {
@@ -51,7 +54,7 @@ struct CzyHandlowaWidgetView: View {
         }
         .foregroundStyle(fg)
         .containerBackground(for: .widget) {
-            Theme.background(isTrading: status.isTrading)
+            Theme.background(isTrading: status.isTrading, dark: isDark)
         }
     }
 

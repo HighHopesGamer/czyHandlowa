@@ -1,14 +1,22 @@
 import SwiftUI
+import WidgetKit
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(AppearanceMode.storageKey, store: AppGroup.defaults) private var appearance: AppearanceMode = .automatic
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            StatusScreen(status: SundayStatus(now: context.date))
+            StatusScreen(status: SundayStatus(now: context.date), appearance: $appearance)
+        }
+        .onAppear { appearance.apply() }
+        .onChange(of: appearance) { _, mode in
+            mode.apply()
+            WidgetCenter.shared.reloadAllTimelines()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                appearance.apply()
                 AppIconManager.update(isTrading: SundayStatus().isTrading)
             }
         }
@@ -17,12 +25,17 @@ struct ContentView: View {
 
 struct StatusScreen: View {
     let status: SundayStatus
+    @Binding var appearance: AppearanceMode
 
-    private var fg: Color { Theme.foreground(isTrading: status.isTrading) }
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var showSettings = false
+
+    private var isDark: Bool { colorScheme == .dark }
+    private var fg: Color { Theme.foreground(isTrading: status.isTrading, dark: isDark) }
 
     var body: some View {
         ZStack {
-            Theme.background(isTrading: status.isTrading)
+            Theme.background(isTrading: status.isTrading, dark: isDark)
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -92,16 +105,53 @@ struct StatusScreen: View {
             .foregroundStyle(fg)
             .padding()
         }
+        .overlay(alignment: .topTrailing) { settingsButton }
+        .animation(.easeInOut(duration: 0.3), value: isDark)
         .task(id: status.isTrading) {
             AppIconManager.update(isTrading: status.isTrading)
+        }
+    }
+
+    // Mały przycisk ustawień w prawym górnym rogu.
+    private var settingsButton: some View {
+        Button {
+            showSettings = true
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(fg)
+                .frame(width: 40, height: 40)
+                .background(fg.opacity(0.12), in: Circle())
+        }
+        .accessibilityLabel("Ustawienia wyglądu")
+        .padding(.trailing, 20)
+        .padding(.top, 8)
+        .popover(isPresented: $showSettings, arrowEdge: .top) {
+            AppearancePopover(mode: $appearance)
+                .presentationCompactAdaptation(.popover)
+                .presentationBackground(.ultraThinMaterial)
         }
     }
 }
 
 #Preview("Zakaz handlu") {
-    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!))
+    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
+                 appearance: .constant(.automatic))
 }
 
 #Preview("Handlowa") {
-    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!))
+    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!),
+                 appearance: .constant(.automatic))
+}
+
+#Preview("Zakaz handlu – ciemny") {
+    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
+                 appearance: .constant(.dark))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Handlowa – ciemny") {
+    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!),
+                 appearance: .constant(.dark))
+        .preferredColorScheme(.dark)
 }
