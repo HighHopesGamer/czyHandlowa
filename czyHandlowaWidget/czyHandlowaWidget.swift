@@ -59,7 +59,7 @@ struct CzyHandlowaWidgetView: View {
     }
 
     private var sundayHeader: String {
-        status.isToday ? "Dziś niedziela" : "Niedziela \(SundayStatus.shortDate(status.upcomingSunday))"
+        status.isToday ? L10n.tr("header.today") : L10n.tr("widget.sunday", SundayStatus.shortDate(status.upcomingSunday))
     }
 
     // Mały: tylko najważniejsze.
@@ -90,7 +90,7 @@ struct CzyHandlowaWidgetView: View {
                 .fill(fg.opacity(0.25))
                 .frame(width: 1)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Następna handlowa")
+                Text(L10n.tr("next.trading.short"))
                     .font(.caption.weight(.semibold))
                     .opacity(0.8)
                 Spacer(minLength: 0)
@@ -129,7 +129,7 @@ struct CzyHandlowaWidgetView: View {
                     .font(.largeTitle.weight(.semibold))
             }
             Rectangle().fill(fg.opacity(0.25)).frame(height: 1)
-            Text("Najbliższe niedziele handlowe")
+            Text(L10n.tr("list.title"))
                 .font(.caption.weight(.semibold))
                 .opacity(0.8)
             ForEach(upcomingTrading(limit: 5), id: \.self) { day in
@@ -166,9 +166,10 @@ struct CzyHandlowaWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: SundayProvider()) { entry in
             CzyHandlowaWidgetView(entry: entry)
+                .environment(\.locale, L10n.locale)
         }
-        .configurationDisplayName("Czy handlowa?")
-        .description("Czy najbliższa niedziela jest handlowa i kiedy następna.")
+        .configurationDisplayName(Text(verbatim: "czy handlowa"))
+        .description(Text(verbatim: L10n.tr("widget.description")))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

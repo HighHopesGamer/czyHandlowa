@@ -4,14 +4,21 @@ import WidgetKit
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearanceMode.storageKey, store: AppGroup.defaults) private var appearance: AppearanceMode = .automatic
+    @AppStorage(AppLanguage.storageKey, store: AppGroup.defaults) private var language: AppLanguage = .automatic
 
     var body: some View {
+        let code = language.resolvedCode()
         TimelineView(.everyMinute) { context in
-            StatusScreen(status: SundayStatus(now: context.date), appearance: $appearance)
+            StatusScreen(status: SundayStatus(now: DebugClock.now(context.date)), languageCode: code,
+                         appearance: $appearance, language: $language)
         }
+        .environment(\.locale, L10n.locale(for: code))
         .onAppear { appearance.apply() }
         .onChange(of: appearance) { _, mode in
             mode.apply()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        .onChange(of: language) { _, _ in
             WidgetCenter.shared.reloadAllTimelines()
         }
         .onChange(of: scenePhase) { _, phase in
@@ -23,9 +30,27 @@ struct ContentView: View {
     }
 }
 
+/// Tylko w Debug: `-debugDate rrrr-MM-dd` przesuwa „dziś” (zrzuty ekranu i testy wyglądu).
+enum DebugClock {
+    static func now(_ date: Date) -> Date {
+        #if DEBUG
+        if let text = UserDefaults.standard.string(forKey: "debugDate") {
+            let parts = text.split(separator: "-").compactMap { Int($0) }
+            if parts.count == 3, let day = TradingSundays.makeDate(parts[0], parts[1], parts[2]) {
+                return day.addingTimeInterval(10 * 3600)
+            }
+        }
+        #endif
+        return date
+    }
+}
+
 struct StatusScreen: View {
     let status: SundayStatus
+    /// Kod języka – zmiana wymusza odświeżenie tekstów.
+    let languageCode: String
     @Binding var appearance: AppearanceMode
+    @Binding var language: AppLanguage
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var showSettings = false
@@ -43,9 +68,12 @@ struct StatusScreen: View {
 
                 // Najbliższa niedziela
                 VStack(spacing: 10) {
-                    Text(status.isToday ? "DZIŚ NIEDZIELA" : "NAJBLIŻSZA NIEDZIELA")
+                    Text(L10n.tr(status.isToday ? "header.today" : "header.upcoming")
+                        .uppercased(with: L10n.locale(for: languageCode)))
                         .font(.subheadline.weight(.semibold))
                         .tracking(2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .opacity(0.75)
 
                     Text(SundayStatus.longDate(status.upcomingSunday))
@@ -80,7 +108,7 @@ struct StatusScreen: View {
                 // Następna niedziela handlowa
                 if let next = status.nextTrading, let days = status.daysToNextTrading {
                     VStack(spacing: 6) {
-                        Text("Następna niedziela handlowa")
+                        Text(L10n.tr("next.trading"))
                             .font(.subheadline.weight(.semibold))
                             .opacity(0.75)
                         Text(SundayStatus.longDate(next))
@@ -96,7 +124,7 @@ struct StatusScreen: View {
                     .padding(.bottom, 16)
                 }
 
-                Link("Polityka prywatności", destination: AppLinks.privacyPolicy)
+                Link(L10n.tr("privacy"), destination: AppLinks.privacyPolicy)
                     .font(.footnote)
                     .underline()
                     .opacity(0.7)
@@ -123,11 +151,11 @@ struct StatusScreen: View {
                 .frame(width: 40, height: 40)
                 .background(fg.opacity(0.12), in: Circle())
         }
-        .accessibilityLabel("Ustawienia wyglądu")
+        .accessibilityLabel(L10n.tr("settings"))
         .padding(.trailing, 20)
         .padding(.top, 8)
         .popover(isPresented: $showSettings, arrowEdge: .top) {
-            AppearancePopover(mode: $appearance)
+            SettingsPopover(mode: $appearance, language: $language)
                 .presentationCompactAdaptation(.popover)
                 .presentationBackground(.ultraThinMaterial)
         }
@@ -136,22 +164,22 @@ struct StatusScreen: View {
 
 #Preview("Zakaz handlu") {
     StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
-                 appearance: .constant(.automatic))
+                 languageCode: "pl", appearance: .constant(.automatic), language: .constant(.automatic))
 }
 
 #Preview("Handlowa") {
     StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!),
-                 appearance: .constant(.automatic))
+                 languageCode: "pl", appearance: .constant(.automatic), language: .constant(.automatic))
 }
 
 #Preview("Zakaz handlu – ciemny") {
     StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
-                 appearance: .constant(.dark))
+                 languageCode: "pl", appearance: .constant(.dark), language: .constant(.automatic))
         .preferredColorScheme(.dark)
 }
 
 #Preview("Handlowa – ciemny") {
     StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!),
-                 appearance: .constant(.dark))
+                 languageCode: "pl", appearance: .constant(.dark), language: .constant(.automatic))
         .preferredColorScheme(.dark)
 }

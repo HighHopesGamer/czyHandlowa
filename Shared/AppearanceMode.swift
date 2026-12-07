@@ -21,9 +21,9 @@ nonisolated enum AppearanceMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .automatic: return "Automatyczny"
-        case .light: return "Jasny"
-        case .dark: return "Ciemny"
+        case .automatic: return L10n.tr("appearance.automatic")
+        case .light: return L10n.tr("appearance.light")
+        case .dark: return L10n.tr("appearance.dark")
         }
     }
 

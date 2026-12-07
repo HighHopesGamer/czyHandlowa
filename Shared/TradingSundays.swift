@@ -176,39 +176,53 @@ nonisolated struct SundayStatus {
 
     var daysToNextTrading: Int? { nextTrading.map { TradingSundays.daysBetween(date, $0) } }
 
-    var statusTitle: String { isTrading ? "Handlowa" : "Zakaz handlu" }
+    var statusTitle: String { L10n.tr(isTrading ? "status.trading.title" : "status.ban.title") }
 
-    var statusSubtitle: String { isTrading ? "Sklepy będą otwarte" : "Sklepy będą zamknięte" }
+    var statusSubtitle: String { L10n.tr(isTrading ? "status.trading.subtitle" : "status.ban.subtitle") }
 
-    var upcomingLabel: String {
-        switch daysToUpcoming {
-        case 0: return "Dziś"
-        case 1: return "Jutro"
-        default: return "Za \(daysToUpcoming) dni"
+    /// „Dziś”, „Jutro”, „Za 5 dni” – z wielkiej litery.
+    var upcomingLabel: String { L10n.capitalizedFirst(Self.daysText(daysToUpcoming)) }
+
+    /// Kolejne niedziele handlowe od najbliższej niedzieli włącznie.
+    func upcomingTradingSundays(limit: Int) -> [Date] {
+        var result: [Date] = []
+        var cursor = TradingSundays.calendar.date(byAdding: .day, value: -1, to: upcomingSunday) ?? upcomingSunday
+        while result.count < limit, let next = TradingSundays.nextTradingSunday(after: cursor) {
+            result.append(next)
+            cursor = next
         }
+        return result
     }
 
-    static func longDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
-        f.timeZone = TradingSundays.calendar.timeZone
-        f.dateFormat = "d MMMM"
-        return f.string(from: date)
+    /// „6 grudnia”, „6 December”, „6. Dezember” – w języku aplikacji.
+    static func longDate(_ date: Date, lang: String? = nil) -> String {
+        format(date, template: "dMMMM", lang: lang)
     }
 
-    static func shortDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
-        f.timeZone = TradingSundays.calendar.timeZone
-        f.dateFormat = "d.MM"
-        return f.string(from: date)
+    /// „6.12”, „06/12”, „6. 12.” – krótka data w języku aplikacji.
+    static func shortDate(_ date: Date, lang: String? = nil) -> String {
+        format(date, template: "dM", lang: lang)
     }
 
-    static func daysText(_ days: Int) -> String {
+    /// Dzień tygodnia i data, np. „niedziela, 6 grudnia” (lista niedziel).
+    static func weekdayDate(_ date: Date, lang: String? = nil) -> String {
+        format(date, template: "EEEEdMMMM", lang: lang)
+    }
+
+    static func daysText(_ days: Int, lang: String? = nil) -> String {
         switch days {
-        case 0: return "dziś"
-        case 1: return "jutro"
-        default: return "za \(days) dni"
+        case 0: return L10n.tr("today", lang: lang)
+        case 1: return L10n.tr("tomorrow", lang: lang)
+        default: return L10n.daysIn(days, lang: lang)
         }
+    }
+
+    private static func format(_ date: Date, template: String, lang: String?) -> String {
+        let locale = L10n.locale(for: lang ?? L10n.code)
+        let f = DateFormatter()
+        f.locale = locale
+        f.timeZone = TradingSundays.calendar.timeZone
+        f.setLocalizedDateFormatFromTemplate(template)
+        return f.string(from: date)
     }
 }

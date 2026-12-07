@@ -28,18 +28,14 @@ extension AppearanceMode {
     #endif
 }
 
-/// Mały, półprzezroczysty pop-up z wyborem trybu wyglądu.
-struct AppearancePopover: View {
+/// Mały, półprzezroczysty pop-up ustawień pod zębatką: wygląd i język.
+struct SettingsPopover: View {
     @Binding var mode: AppearanceMode
+    @Binding var language: AppLanguage
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Wygląd")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 12)
-                .padding(.top, 4)
-                .padding(.bottom, 2)
+            sectionHeader(L10n.tr("appearance"))
 
             ForEach(AppearanceMode.allCases) { option in
                 Button {
@@ -64,8 +60,39 @@ struct AppearancePopover: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(option == mode ? .isSelected : [])
             }
+
+            sectionHeader(L10n.tr("language"))
+                .padding(.top, 6)
+
+            HStack(spacing: 4) {
+                Image(systemName: "globe")
+                    .frame(width: 22)
+                    .padding(.leading, 12)
+                    .accessibilityHidden(true)
+                Picker(selection: $language) {
+                    ForEach(AppLanguage.allCases) { option in
+                        Text(option.displayName).tag(option)
+                    }
+                } label: {
+                    Text(L10n.tr("language"))
+                }
+                .pickerStyle(.menu)
+                .tint(.primary)
+                .labelsHidden()
+                Spacer(minLength: 0)
+            }
+            .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 10))
         }
         .padding(8)
-        .frame(width: 230)
+        .frame(width: 270)
+    }
+
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .padding(.top, 4)
+            .padding(.bottom, 2)
     }
 }
