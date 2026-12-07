@@ -49,6 +49,7 @@ struct CzyHandlowaWidgetView: View {
             switch family {
             case .systemMedium: medium
             case .systemLarge: large
+            case .systemExtraLarge: extraLarge
             default: small
             }
         }
@@ -132,7 +133,7 @@ struct CzyHandlowaWidgetView: View {
             Text(L10n.tr("list.title"))
                 .font(.caption.weight(.semibold))
                 .opacity(0.8)
-            ForEach(upcomingTrading(limit: 5), id: \.self) { day in
+            ForEach(status.upcomingTradingSundays(limit: 5), id: \.self) { day in
                 HStack {
                     Text(SundayStatus.longDate(day))
                         .font(.body.weight(.semibold))
@@ -146,15 +147,72 @@ struct CzyHandlowaWidgetView: View {
         }
     }
 
-    private func upcomingTrading(limit: Int) -> [Date] {
-        var result: [Date] = []
-        let today = TradingSundays.calendar.startOfDay(for: entry.date)
-        var cursor = TradingSundays.calendar.date(byAdding: .day, value: -1, to: today) ?? today
-        while result.count < limit, let next = TradingSundays.nextTradingSunday(after: cursor) {
-            result.append(next)
-            cursor = next
+    // Bardzo duży (iPad): status i następna handlowa po lewej, lista 10 niedziel w dwóch kolumnach.
+    private var extraLarge: some View {
+        let days = status.upcomingTradingSundays(limit: 10)
+        let half = (days.count + 1) / 2
+        return HStack(alignment: .top, spacing: 24) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(sundayHeader)
+                    .font(.headline)
+                    .opacity(0.8)
+                Text(SundayStatus.longDate(status.upcomingSunday))
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                Spacer(minLength: 0)
+                Image(systemName: Theme.symbol(isTrading: status.isTrading))
+                    .font(.system(size: 52, weight: .semibold))
+                Text(status.statusTitle)
+                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                Text(status.statusSubtitle)
+                    .font(.title3)
+                    .opacity(0.85)
+                Spacer(minLength: 0)
+                if let next = status.nextTrading, let daysTo = status.daysToNextTrading {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.tr("next.trading"))
+                            .font(.subheadline.weight(.semibold))
+                            .opacity(0.8)
+                        Text(SundayStatus.longDate(next))
+                            .font(.system(.title2, design: .rounded).weight(.bold))
+                        Text(SundayStatus.daysText(daysTo))
+                            .font(.subheadline)
+                            .opacity(0.8)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+
+            Rectangle().fill(fg.opacity(0.25)).frame(width: 1)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text(L10n.tr("list.title"))
+                    .font(.subheadline.weight(.semibold))
+                    .opacity(0.8)
+                HStack(alignment: .top, spacing: 20) {
+                    sundayColumn(Array(days.prefix(half)))
+                    sundayColumn(Array(days.dropFirst(half)))
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        return result
+    }
+
+    private func sundayColumn(_ days: [Date]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(days, id: \.self) { day in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(SundayStatus.longDate(day))
+                        .font(.body.weight(.semibold))
+                    Text(SundayStatus.daysText(TradingSundays.daysBetween(entry.date, day)))
+                        .font(.caption)
+                        .opacity(0.8)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -170,7 +228,7 @@ struct CzyHandlowaWidget: Widget {
         }
         .configurationDisplayName(Text(verbatim: "czy handlowa"))
         .description(Text(verbatim: L10n.tr("widget.description")))
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
 
@@ -188,6 +246,12 @@ struct CzyHandlowaWidget: Widget {
 }
 
 #Preview(as: .systemLarge) {
+    CzyHandlowaWidget()
+} timeline: {
+    SundayEntry(date: .now, status: SundayStatus())
+}
+
+#Preview(as: .systemExtraLarge) {
     CzyHandlowaWidget()
 } timeline: {
     SundayEntry(date: .now, status: SundayStatus())

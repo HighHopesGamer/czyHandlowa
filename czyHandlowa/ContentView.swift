@@ -13,7 +13,10 @@ struct ContentView: View {
                          appearance: $appearance, language: $language)
         }
         .environment(\.locale, L10n.locale(for: code))
-        .onAppear { appearance.apply() }
+        .onAppear {
+            appearance.apply()
+            DebugClock.applyOrientation()
+        }
         .onChange(of: appearance) { _, mode in
             mode.apply()
             WidgetCenter.shared.reloadAllTimelines()
@@ -43,6 +46,16 @@ enum DebugClock {
         #endif
         return date
     }
+
+    /// Tylko w Debug: `-debugOrientation landscape` obraca okno (zrzuty ekranu w poziomie).
+    static func applyOrientation() {
+        #if DEBUG
+        guard UserDefaults.standard.string(forKey: "debugOrientation") == "landscape" else { return }
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
+        }
+        #endif
+    }
 }
 
 struct StatusScreen: View {
@@ -55,6 +68,10 @@ struct StatusScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var showSettings = false
 
+    /// Od tej szerokości okna (w punktach) mieszczą się dwie kolumny:
+    /// iPhone poziomo, iPad, rozłożony iPhone Duo.
+    static let wideLayoutMinWidth: CGFloat = 600
+
     private var isDark: Bool { colorScheme == .dark }
     private var fg: Color { Theme.foreground(isTrading: status.isTrading, dark: isDark) }
 
@@ -63,80 +80,52 @@ struct StatusScreen: View {
             Theme.background(isTrading: status.isTrading, dark: isDark)
                 .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Spacer()
-
-                // Najbliższa niedziela
-                VStack(spacing: 10) {
-                    Text(L10n.tr(status.isToday ? "header.today" : "header.upcoming")
-                        .uppercased(with: L10n.locale(for: languageCode)))
-                        .font(.subheadline.weight(.semibold))
-                        .tracking(2)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .opacity(0.75)
-
-                    Text(SundayStatus.longDate(status.upcomingSunday))
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
-
-                    if !status.isToday {
-                        Text(status.upcomingLabel)
-                            .font(.headline)
-                            .opacity(0.75)
-                    }
+            // Układ zależy wyłącznie od przestrzeni dostępnej w oknie (nie od urządzenia ani orientacji),
+            // więc reaguje na składanie/rozkładanie iPhone Duo, Split View i obrót.
+            GeometryReader { proxy in
+                if proxy.size.width >= Self.wideLayoutMinWidth {
+                    wideLayout(size: proxy.size)
+                } else {
+                    statusColumn(allowLarge: false)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 48)
+                        .padding(.bottom, 8)
                 }
-
-                Image(systemName: Theme.symbol(isTrading: status.isTrading))
-                    .font(.system(size: 72, weight: .semibold))
-                    .padding(.top, 40)
-                    .padding(.bottom, 16)
-                    .accessibilityHidden(true)
-
-                Text(status.statusTitle)
-                    .font(.system(size: 48, weight: .heavy, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-
-                Text(status.statusSubtitle)
-                    .font(.title3.weight(.medium))
-                    .opacity(0.85)
-                    .padding(.top, 4)
-
-                Spacer()
-
-                // Następna niedziela handlowa
-                if let next = status.nextTrading, let days = status.daysToNextTrading {
-                    VStack(spacing: 6) {
-                        Text(L10n.tr("next.trading"))
-                            .font(.subheadline.weight(.semibold))
-                            .opacity(0.75)
-                        Text(SundayStatus.longDate(next))
-                            .font(.title.weight(.bold))
-                        Text(SundayStatus.daysText(days))
-                            .font(.subheadline)
-                            .opacity(0.75)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 20)
-                    .background(fg.opacity(0.10), in: .rect(cornerRadius: 24))
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 16)
-                }
-
-                Link(L10n.tr("privacy"), destination: AppLinks.privacyPolicy)
-                    .font(.footnote)
-                    .underline()
-                    .opacity(0.7)
-                    .padding(.bottom, 4)
             }
             .foregroundStyle(fg)
-            .padding()
         }
         .overlay(alignment: .topTrailing) { settingsButton }
         .animation(.easeInOut(duration: 0.3), value: isDark)
         .task(id: status.isTrading) {
             AppIconManager.update(isTrading: status.isTrading)
+        }
+    }
+
+    // MARK: Układy
+
+    /// Po lewej lista niedziel handlowych, po prawej status najbliższej niedzieli.
+    private func wideLayout(size: CGSize) -> some View {
+        let listWidth = min(max(size.width * 0.4, 300), 440)
+        let columnWidth = size.width - listWidth - 56
+        return HStack(spacing: 24) {
+            TradingSundayList(status: status, languageCode: languageCode, foreground: fg)
+                .frame(width: listWidth)
+            statusColumn(allowLarge: columnWidth >= 520 && size.height >= 700)
+                .padding(.top, 40)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    /// Kolumna statusu: pełna wersja albo kompaktowa, gdy brakuje wysokości (np. iPhone poziomo).
+    private func statusColumn(allowLarge: Bool) -> some View {
+        ViewThatFits(in: .vertical) {
+            if allowLarge {
+                StatusColumn(status: status, languageCode: languageCode, foreground: fg, metrics: .large)
+            }
+            StatusColumn(status: status, languageCode: languageCode, foreground: fg, metrics: .regular)
+            StatusColumn(status: status, languageCode: languageCode, foreground: fg, metrics: .compact)
         }
     }
 
@@ -162,24 +151,178 @@ struct StatusScreen: View {
     }
 }
 
+// MARK: - Kolumna statusu
+
+struct StatusMetrics {
+    var dateSize: CGFloat
+    var iconSize: CGFloat
+    var iconPadding: (top: CGFloat, bottom: CGFloat)
+    var titleSize: CGFloat
+    var cardPadding: CGFloat
+    var nextDateFont: Font
+
+    static let regular = StatusMetrics(dateSize: 44, iconSize: 72, iconPadding: (40, 16), titleSize: 48,
+                                       cardPadding: 20, nextDateFont: .title.weight(.bold))
+    static let large = StatusMetrics(dateSize: 60, iconSize: 100, iconPadding: (52, 22), titleSize: 68,
+                                     cardPadding: 28, nextDateFont: .largeTitle.weight(.bold))
+    static let compact = StatusMetrics(dateSize: 30, iconSize: 40, iconPadding: (10, 6), titleSize: 34,
+                                       cardPadding: 10, nextDateFont: .title3.weight(.bold))
+}
+
+/// Najbliższa niedziela, jej status i następna niedziela handlowa.
+struct StatusColumn: View {
+    let status: SundayStatus
+    let languageCode: String
+    let foreground: Color
+    let metrics: StatusMetrics
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+
+            VStack(spacing: metrics.dateSize > 40 ? 10 : 4) {
+                Text(L10n.tr(status.isToday ? "header.today" : "header.upcoming")
+                    .uppercased(with: L10n.locale(for: languageCode)))
+                    .font(.subheadline.weight(.semibold))
+                    .tracking(2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .opacity(0.75)
+
+                Text(SundayStatus.longDate(status.upcomingSunday, lang: languageCode))
+                    .font(.system(size: metrics.dateSize, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                if !status.isToday {
+                    Text(status.upcomingLabel)
+                        .font(.headline)
+                        .opacity(0.75)
+                }
+            }
+
+            Image(systemName: Theme.symbol(isTrading: status.isTrading))
+                .font(.system(size: metrics.iconSize, weight: .semibold))
+                .padding(.top, metrics.iconPadding.top)
+                .padding(.bottom, metrics.iconPadding.bottom)
+                .accessibilityHidden(true)
+
+            Text(status.statusTitle)
+                .font(.system(size: metrics.titleSize, weight: .heavy, design: .rounded))
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+
+            Text(status.statusSubtitle)
+                .font(.title3.weight(.medium))
+                .opacity(0.85)
+                .padding(.top, 4)
+
+            Spacer(minLength: metrics.cardPadding)
+
+            if let next = status.nextTrading, let days = status.daysToNextTrading {
+                VStack(spacing: metrics.cardPadding > 12 ? 6 : 2) {
+                    Text(L10n.tr("next.trading"))
+                        .font(.subheadline.weight(.semibold))
+                        .opacity(0.75)
+                    Text(SundayStatus.longDate(next, lang: languageCode))
+                        .font(metrics.nextDateFont)
+                    Text(SundayStatus.daysText(days, lang: languageCode))
+                        .font(.subheadline)
+                        .opacity(0.75)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, metrics.cardPadding)
+                .background(foreground.opacity(0.10), in: .rect(cornerRadius: 24))
+                .padding(.horizontal, 8)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: 560)
+    }
+}
+
+// MARK: - Lista niedziel handlowych (układ szeroki)
+
+struct TradingSundayList: View {
+    let status: SundayStatus
+    let languageCode: String
+    let foreground: Color
+
+    /// Niedziele handlowe od najbliższej niedzieli do końca przyszłego roku.
+    private var sundays: [Date] {
+        let cal = TradingSundays.calendar
+        let lastYear = cal.component(.year, from: status.date) + 1
+        return status.upcomingTradingSundays(limit: 30)
+            .filter { cal.component(.year, from: $0) <= lastYear }
+    }
+
+    private var groupedByYear: [(year: Int, days: [Date])] {
+        let cal = TradingSundays.calendar
+        let groups = Dictionary(grouping: sundays) { cal.component(.year, from: $0) }
+        return groups.keys.sorted().map { ($0, groups[$0] ?? []) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(L10n.tr("list.title"))
+                .font(.headline)
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
+                .padding(.bottom, 6)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(groupedByYear, id: \.year) { group in
+                        Text(verbatim: String(group.year))
+                            .font(.subheadline.weight(.semibold))
+                            .opacity(0.6)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 14)
+                            .padding(.bottom, 4)
+                        ForEach(group.days, id: \.self) { day in
+                            row(day)
+                        }
+                    }
+                }
+                .padding(.bottom, 12)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(foreground.opacity(0.10), in: .rect(cornerRadius: 24))
+    }
+
+    private func row(_ day: Date) -> some View {
+        let isUpcoming = day == status.upcomingSunday
+        return HStack(alignment: .firstTextBaseline) {
+            Text(SundayStatus.longDate(day, lang: languageCode))
+                .font(.title3.weight(.semibold))
+            Spacer(minLength: 12)
+            Text(SundayStatus.daysText(TradingSundays.daysBetween(status.date, day), lang: languageCode))
+                .font(.subheadline)
+                .opacity(0.8)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(isUpcoming ? foreground.opacity(0.14) : .clear, in: .rect(cornerRadius: 14))
+        .padding(.horizontal, 8)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #Preview("Zakaz handlu") {
     StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
                  languageCode: "pl", appearance: .constant(.automatic), language: .constant(.automatic))
-}
-
-#Preview("Handlowa") {
-    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!),
-                 languageCode: "pl", appearance: .constant(.automatic), language: .constant(.automatic))
-}
-
-#Preview("Zakaz handlu – ciemny") {
-    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
-                 languageCode: "pl", appearance: .constant(.dark), language: .constant(.automatic))
-        .preferredColorScheme(.dark)
 }
 
 #Preview("Handlowa – ciemny") {
     StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 12, 2)!),
                  languageCode: "pl", appearance: .constant(.dark), language: .constant(.automatic))
         .preferredColorScheme(.dark)
+}
+
+#Preview("Poziomo", traits: .landscapeLeft) {
+    StatusScreen(status: SundayStatus(now: TradingSundays.makeDate(2026, 11, 25)!),
+                 languageCode: "pl", appearance: .constant(.automatic), language: .constant(.automatic))
 }
