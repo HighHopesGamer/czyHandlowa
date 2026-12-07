@@ -19,18 +19,38 @@ struct ContentView: View {
         }
         .onChange(of: appearance) { _, mode in
             mode.apply()
-            WidgetCenter.shared.reloadAllTimelines()
+            WidgetReloader.reload()
         }
         .onChange(of: language) { _, _ in
-            WidgetCenter.shared.reloadAllTimelines()
+            WidgetReloader.reload()
             Task { await NotificationScheduler.reschedule() }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            switch phase {
+            case .active:
                 appearance.apply()
                 AppIconManager.update(isTrading: SundayStatus().isTrading)
                 Task { await NotificationScheduler.reschedule() }
+            case .background:
+                // Wyjście na ekran główny: ustawienia są już na pewno zapisane w App Group,
+                // więc widget odświeżony teraz zawsze pokaże aktualny język i wygląd.
+                WidgetCenter.shared.reloadAllTimelines()
+            default:
+                break
             }
+        }
+    }
+}
+
+/// Odświeżanie widgetu po zmianie ustawień. Proces widgetu może odczytać App Group tuż przed
+/// zapisaniem nowej wartości (stary język zostałby wtedy do północy), więc odświeżamy od razu
+/// i jeszcze raz po chwili.
+enum WidgetReloader {
+    static func reload() {
+        WidgetCenter.shared.reloadAllTimelines()
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 }
