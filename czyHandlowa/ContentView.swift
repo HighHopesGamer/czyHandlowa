@@ -5,6 +5,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearanceMode.storageKey, store: AppGroup.defaults) private var appearance: AppearanceMode = .automatic
     @AppStorage(AppLanguage.storageKey, store: AppGroup.defaults) private var language: AppLanguage = .automatic
+    @State private var showPrimer = false
 
     var body: some View {
         let code = language.resolvedCode()
@@ -12,7 +13,26 @@ struct ContentView: View {
             StatusScreen(status: SundayStatus(now: DebugClock.now(context.date)), languageCode: code,
                          appearance: $appearance, language: $language)
         }
+        .overlay(alignment: .bottom) {
+            if showPrimer {
+                NotificationPrimer { enable in
+                    AppGroup.defaults.set(true, forKey: SaturdayReminder.primerShownKey)
+                    withAnimation(.easeInOut(duration: 0.3)) { showPrimer = false }
+                    AppGroup.defaults.set(enable, forKey: SaturdayReminder.enabledKey)
+                    Task {
+                        if enable {
+                            let granted = await NotificationScheduler.requestAuthorization()
+                            if !granted { AppGroup.defaults.set(false, forKey: SaturdayReminder.enabledKey) }
+                        } else {
+                            await NotificationScheduler.reschedule()
+                        }
+                    }
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
         .environment(\.locale, L10n.locale(for: code))
+        .task { await showPrimerIfNeeded() }
         .onAppear {
             appearance.apply()
             DebugClock.applyOrientation()
@@ -23,13 +43,69 @@ struct ContentView: View {
         }
         .onChange(of: language) { _, _ in
             WidgetCenter.shared.reloadAllTimelines()
+            Task { await NotificationScheduler.reschedule() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 appearance.apply()
                 AppIconManager.update(isTrading: SundayStatus().isTrading)
+                Task { await NotificationScheduler.reschedule() }
             }
         }
+    }
+    /// Przy pierwszym uruchomieniu wersji z powiadomieniami: krótka karta z kontekstem,
+    /// a dopiero po „Włącz” systemowa prośba o zgodę.
+    private func showPrimerIfNeeded() async {
+        let defaults = AppGroup.defaults
+        guard !defaults.bool(forKey: SaturdayReminder.primerShownKey) else { return }
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "noPrimer") { return }
+        #endif
+        guard await NotificationScheduler.authorizationStatus() == .notDetermined else {
+            defaults.set(true, forKey: SaturdayReminder.primerShownKey)
+            return
+        }
+        try? await Task.sleep(for: .seconds(1.5))
+        withAnimation(.easeInOut(duration: 0.4)) { showPrimer = true }
+    }
+}
+
+/// Mała karta z prośbą o zgodę na sobotnie powiadomienia.
+struct NotificationPrimer: View {
+    let onChoice: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "bell.badge.fill")
+                    .font(.title2)
+                    .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.tr("primer.title"))
+                        .font(.headline)
+                    Text(L10n.tr("primer.body", SundayStatus.notificationTime()))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack(spacing: 10) {
+                Button(L10n.tr("primer.later")) { onChoice(false) }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
+                Spacer(minLength: 0)
+                Button(L10n.tr("primer.enable")) { onChoice(true) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: 420)
+        .background(.regularMaterial, in: .rect(cornerRadius: 26))
+        .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
     }
 }
 
@@ -99,6 +175,14 @@ struct StatusScreen: View {
         .task(id: status.isTrading) {
             AppIconManager.update(isTrading: status.isTrading)
         }
+        #if DEBUG
+        .task {
+            // Tylko w Debug: `-debugShowSettings YES` otwiera pop-up ustawień (zrzuty ekranu).
+            guard UserDefaults.standard.bool(forKey: "debugShowSettings") else { return }
+            try? await Task.sleep(for: .seconds(0.8))
+            showSettings = true
+        }
+        #endif
     }
 
     // MARK: Układy

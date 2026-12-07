@@ -217,6 +217,18 @@ nonisolated struct SundayStatus {
         }
     }
 
+    /// Godzina sobotniego powiadomienia w formacie języka aplikacji (np. „10:00”, „10 AM”).
+    static func notificationTime(lang: String? = nil) -> String {
+        var components = DateComponents()
+        components.hour = 10
+        components.minute = 0
+        let date = Calendar.current.date(from: components) ?? .now
+        let f = DateFormatter()
+        f.locale = L10n.locale(for: lang ?? L10n.code)
+        f.setLocalizedDateFormatFromTemplate("jmm")
+        return f.string(from: date)
+    }
+
     private static func format(_ date: Date, template: String, lang: String?) -> String {
         let locale = L10n.locale(for: lang ?? L10n.code)
         let f = DateFormatter()
