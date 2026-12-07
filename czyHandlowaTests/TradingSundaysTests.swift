@@ -62,3 +62,20 @@ struct TradingSundaysTests {
         #expect(next == TradingSundays.makeDate(2027, 1, 31))
     }
 }
+
+@Suite("Układ")
+struct LayoutTests {
+    @Test("Dwie kolumny tylko, gdy jest miejsce", arguments: [
+        (CGSize(width: 440, height: 860), false),   // iPhone pion
+        (CGSize(width: 830, height: 400), true),    // iPhone poziom
+        (CGSize(width: 466, height: 640), false),   // Duo zewnętrzny pion
+        (CGSize(width: 600, height: 430), true),    // Duo zewnętrzny poziom
+        (CGSize(width: 669, height: 890), true),    // Duo rozłożony pion
+        (CGSize(width: 1032, height: 1340), true),  // iPad 13" pion
+        (CGSize(width: 507, height: 1340), false),  // iPad Split View (wąskie okno)
+        (CGSize(width: 320, height: 700), false),   // Slide Over
+    ])
+    func wideLayout(size: CGSize, expected: Bool) {
+        #expect(StatusScreen.usesWideLayout(size) == expected)
+    }
+}

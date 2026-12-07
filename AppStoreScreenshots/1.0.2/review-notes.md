@@ -39,10 +39,16 @@ Przy wersji 1.0 Apple prosiło o nagranie z fizycznego urządzenia – dołącz 
 | Pole w App Store Connect | Folder | Rozmiar |
 |---|---|---|
 | iPhone 6.9" / Dynamic Island (1206 × 2622) | `iPhone/<język>/` | 1206 × 2622, poziom 2622 × 1206 |
-| iPad 13" | `iPad-13/<język>/` | 2064 × 2752 |
-| iPhone Duo | `iPhone-Duo/<język>/` | do zrobienia (patrz niżej) |
+| iPad 13" | `iPad-13/<język>/` | 2064 × 2752, poziom 2752 × 2064 |
+| iPhone Duo – ekran zewnętrzny | `iPhone-Duo/outer/<język>/` | 1398 × 2034 |
+| iPhone Duo – ekran wewnętrzny (rozłożony) | `iPhone-Duo/inner/<język>/` | 2007 × 2853 |
 
-Każdy język: `01_handlowa`, `02_zakaz`, `03_ciemny`, `04_poziomo`, `05_ustawienia` (iPhone) oraz `01_pion_jasny`, `02_pion_ciemny`, `03_ustawienia` (iPad).
+Każdy język:
+- iPhone: `01_handlowa`, `02_zakaz`, `03_ciemny`, `04_poziomo`, `05_ustawienia`,
+- iPad: `01_pion_jasny`, `02_pion_ciemny`, `03_ustawienia`, `04_poziom_jasny`, `05_poziom_ciemny`,
+- iPhone Duo (zewnętrzny i wewnętrzny): `01_handlowa`, `02_zakaz`, `03_ciemny`.
+
+Jeśli App Store Connect nie ma jeszcze pola na zrzuty iPhone Duo, pomiń je – pliki zostają na później.
 
 ## Archiwizacja i wysyłka (Xcode)
 
@@ -60,7 +66,7 @@ Alternatywnie z terminala (Claude może to zrobić za Ciebie):
 1. **Aplikacje → czy handlowa → (+) przy „iOS App” → wersja `1.0.2`**.
 2. **App Information** (lewa kolumna) → u góry po prawej menu języka **→ Add Language**: English (U.S. lub U.K.), German, Czech, Slovak, Ukrainian. Dla każdego języka wpisz **Nazwę** i **Podtytuł** z `metadata.md`. Kategorie i Privacy bez zmian.
 3. Strona wersji **1.0.2**: w każdym języku (przełącznik języka u góry po prawej) wklej: Promotional Text, Description, Keywords, What's New, Support URL (`https://highhopesgamer.github.io/czyHandlowa/support.html`), Marketing URL.
-4. **Zrzuty**: w każdym języku sekcja „iPhone” (6.9"/Dynamic Island) – przeciągnij pliki z `iPhone/<język>/`; sekcja „iPad” 13" – pliki z `iPad-13/<język>/`. Języki bez zrzutów przejmą zrzuty z języka głównego (polskiego).
+4. **Zrzuty**: w każdym języku sekcja „iPhone” (6.9"/Dynamic Island) – przeciągnij pliki z `iPhone/<język>/`; sekcja „iPad” 13" – pliki z `iPad-13/<język>/`; jeśli jest sekcja iPhone Duo – pliki z `iPhone-Duo/outer/` i `iPhone-Duo/inner/`. Języki bez zrzutów przejmą zrzuty z języka głównego (polskiego).
 5. **Build**: „Add Build” → wybierz **1.0.2 (3)**.
 6. **App Review Information**: wklej Notes z góry tego pliku, dołącz nagranie ekranu (Attachment). Konto testowe niepotrzebne (odznacz „Sign-in required”).
 7. **Version Release**: wybierz automatyczne lub ręczne wydanie.

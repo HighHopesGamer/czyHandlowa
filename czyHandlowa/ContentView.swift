@@ -144,9 +144,11 @@ struct StatusScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var showSettings = false
 
-    /// Od tej szerokości okna (w punktach) mieszczą się dwie kolumny:
-    /// iPhone poziomo, iPad, rozłożony iPhone Duo.
-    static let wideLayoutMinWidth: CGFloat = 600
+    /// Dwie kolumny, gdy okno ma co najmniej 600 pt szerokości (iPad, rozłożony iPhone Duo)
+    /// albo jest poziome i ma co najmniej 520 pt (iPhone i zewnętrzny ekran Duo w poziomie).
+    static func usesWideLayout(_ size: CGSize) -> Bool {
+        size.width >= 600 || (size.width >= 520 && size.width > size.height)
+    }
 
     private var isDark: Bool { colorScheme == .dark }
     private var fg: Color { Theme.foreground(isTrading: status.isTrading, dark: isDark) }
@@ -159,7 +161,7 @@ struct StatusScreen: View {
             // Układ zależy wyłącznie od przestrzeni dostępnej w oknie (nie od urządzenia ani orientacji),
             // więc reaguje na składanie/rozkładanie iPhone Duo, Split View i obrót.
             GeometryReader { proxy in
-                if proxy.size.width >= Self.wideLayoutMinWidth {
+                if Self.usesWideLayout(proxy.size) {
                     wideLayout(size: proxy.size)
                 } else {
                     statusColumn(allowLarge: false)
@@ -189,7 +191,7 @@ struct StatusScreen: View {
 
     /// Po lewej lista niedziel handlowych, po prawej status najbliższej niedzieli.
     private func wideLayout(size: CGSize) -> some View {
-        let listWidth = min(max(size.width * 0.4, 300), 440)
+        let listWidth = min(max(size.width * 0.4, 250), 440)
         let columnWidth = size.width - listWidth - 56
         return HStack(spacing: 24) {
             TradingSundayList(status: status, languageCode: languageCode, foreground: fg)
@@ -351,6 +353,9 @@ struct TradingSundayList: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.tr("list.title"))
                 .font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Omija przyciski okna w lewym górnym rogu (iPad w trybie okien).
+                .containerCornerOffset(.leading, sizeToFit: true)
                 .padding(.horizontal, 20)
                 .padding(.top, 18)
                 .padding(.bottom, 6)
@@ -382,9 +387,14 @@ struct TradingSundayList: View {
         return HStack(alignment: .firstTextBaseline) {
             Text(SundayStatus.longDate(day, lang: languageCode))
                 .font(.title3.weight(.semibold))
-            Spacer(minLength: 12)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .layoutPriority(1)
+            Spacer(minLength: 8)
             Text(SundayStatus.daysText(TradingSundays.daysBetween(status.date, day), lang: languageCode))
                 .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .opacity(0.8)
         }
         .padding(.horizontal, 12)

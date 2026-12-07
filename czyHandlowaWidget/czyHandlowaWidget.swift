@@ -153,7 +153,7 @@ struct CzyHandlowaWidgetView: View {
         let half = (days.count + 1) / 2
         return HStack(alignment: .top, spacing: 24) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(sundayHeader)
+                Text(L10n.tr(status.isToday ? "header.today" : "header.upcoming"))
                     .font(.headline)
                     .opacity(0.8)
                 Text(SundayStatus.longDate(status.upcomingSunday))
