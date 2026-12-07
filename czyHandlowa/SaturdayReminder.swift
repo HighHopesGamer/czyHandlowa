@@ -145,24 +145,8 @@ enum NotificationScheduler {
         var keep = existing.filter { $0.key >= cutoff }
         for item in plan { keep[item.key] = item.variant }
         defaults.set(keep, forKey: SaturdayReminder.assignmentsKey)
-
-        #if DEBUG
-        await scheduleDebugNotification(using: plan.first)
-        #endif
     }
 
+    /// Identyfikator testowego powiadomienia z buildów deweloperskich – usuwany przy planowaniu, gdyby został w systemie.
     static let debugIdentifier = "debug-in-one-minute"
-
-    #if DEBUG
-    /// TYLKO DO TESTU NA URZĄDZENIU (Debug): powiadomienie za 1 minutę. Usunąć przed wydaniem.
-    private static func scheduleDebugNotification(using item: SaturdayReminder.Planned?) async {
-        guard let item else { return }
-        let content = UNMutableNotificationContent()
-        content.title = "czy handlowa"
-        content.body = L10n.tr(item.bodyKey)
-        content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false)
-        try? await center.add(UNNotificationRequest(identifier: debugIdentifier, content: content, trigger: trigger))
-    }
-    #endif
 }
