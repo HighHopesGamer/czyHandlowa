@@ -44,7 +44,7 @@ Przy wersji 1.0 Apple prosiło o nagranie z fizycznego urządzenia – dołącz 
 | iPhone Duo – ekran wewnętrzny (rozłożony) | `iPhone-Duo/inner/<język>/` | 2007 × 2853 |
 
 Każdy język:
-- iPhone: `01_handlowa`, `02_zakaz`, `03_ciemny`, `04_poziomo`, `05_ustawienia`,
+- iPhone: `01_handlowa`, `02_widget_duzy`, `03_widget_maly` (galeria dodawania widgetów), `04_zakaz`, `05_ciemny`, `06_poziomo`, `07_ustawienia`,
 - iPad: `01_pion_jasny`, `02_pion_ciemny`, `03_ustawienia`, `04_poziom_jasny`, `05_poziom_ciemny`,
 - iPhone Duo (zewnętrzny i wewnętrzny): `01_handlowa`, `02_zakaz`, `03_ciemny`.
 
@@ -56,7 +56,7 @@ Jeśli App Store Connect nie ma jeszcze pola na zrzuty iPhone Duo, pomiń je –
 1. Xcode → schemat **czyHandlowa**, cel **Any iOS Device (arm64)**.
 2. **Product → Archive**. Po zakończeniu otworzy się Organizer.
 3. **Distribute App → App Store Connect → Upload** → zostaw domyślne opcje (automatyczne podpisywanie) → **Upload**.
-4. Po kilku–kilkunastu minutach build **1.0.2 (3)** pojawi się w App Store Connect (zakładka TestFlight). Zgodność z eksportem: aplikacja ma `ITSAppUsesNonExemptEncryption = NO`, więc pytanie nie powinno się pojawić.
+4. Po kilku–kilkunastu minutach build **1.0.2 (5)** pojawi się w App Store Connect (zakładka TestFlight). Zgodność z eksportem: aplikacja ma `ITSAppUsesNonExemptEncryption = NO`, więc pytanie nie powinno się pojawić.
 
 Alternatywnie z terminala (Claude może to zrobić za Ciebie):
 `xcodebuild archive` + `xcodebuild -exportArchive -exportOptionsPlist ExportOptions.plist -allowProvisioningUpdates`.
@@ -67,7 +67,7 @@ Alternatywnie z terminala (Claude może to zrobić za Ciebie):
 2. **App Information** (lewa kolumna) → u góry po prawej menu języka **→ Add Language**: English (U.S. lub U.K.), German, Czech, Slovak, Ukrainian. Dla każdego języka wpisz **Nazwę** i **Podtytuł** z `metadata.md`. Kategorie i Privacy bez zmian.
 3. Strona wersji **1.0.2**: w każdym języku (przełącznik języka u góry po prawej) wklej: Promotional Text, Description, Keywords, What's New, Support URL (`https://highhopesgamer.github.io/czyHandlowa/support.html`), Marketing URL.
 4. **Zrzuty**: w każdym języku sekcja „iPhone” (6.9"/Dynamic Island) – przeciągnij pliki z `iPhone/<język>/`; sekcja „iPad” 13" – pliki z `iPad-13/<język>/`; jeśli jest sekcja iPhone Duo – pliki z `iPhone-Duo/outer/` i `iPhone-Duo/inner/`. Języki bez zrzutów przejmą zrzuty z języka głównego (polskiego).
-5. **Build**: „Add Build” → wybierz **1.0.2 (3)**.
+5. **Build**: „Add Build” → wybierz **1.0.2 (5)**.
 6. **App Review Information**: wklej Notes z góry tego pliku, dołącz nagranie ekranu (Attachment). Konto testowe niepotrzebne (odznacz „Sign-in required”).
 7. **Version Release**: wybierz automatyczne lub ręczne wydanie.
 8. **Add for Review → Submit to App Review**.

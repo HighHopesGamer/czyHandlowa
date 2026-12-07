@@ -227,7 +227,9 @@ struct CzyHandlowaWidget: Widget {
                 .environment(\.locale, L10n.locale)
         }
         .configurationDisplayName(Text(verbatim: "czy handlowa"))
-        .description(Text(verbatim: L10n.tr("widget.description")))
+        // Opis w galerii widgetów zawsze w języku systemu (jak cała galeria). System zapamiętuje
+        // go na długo, więc język wybrany w aplikacji zostawałby tu nieaktualny.
+        .description(Text("widget.description"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }

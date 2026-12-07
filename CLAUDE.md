@@ -28,7 +28,7 @@ Rozmawiaj z użytkownikiem (Bartosz) **po polsku**. Kod i nazwy w kodzie mogą b
 
 ### Stan
 
-- Wersja w projekcie: **1.0.1 (build 2)**, commit `548dd15`, tag `v1.0` istnieje, tagu `v1.0.1` jeszcze nie ma.
+- Wersja w projekcie: **1.0.2 (build 5)**, commit `548dd15`, tag `v1.0` istnieje, tagu `v1.0.1` jeszcze nie ma.
 - Ten plik (`CLAUDE.md`) nie jest jeszcze w repozytorium – dołącz go do pierwszego commita.
 - Przed zmianami w `project.xcproj` poproś użytkownika o zamknięcie projektu w Xcode (otwarty Xcode może nadpisać zmiany w pliku projektu); do podglądu może go otworzyć ponownie po Twoich zmianach.
 - Zanim zaczniesz wydawać 1.0.2, zapytaj użytkownika o status 1.0.1 w App Store Connect (czy jest już w sklepie). Jeśli tak – oznacz commit `548dd15` tagiem `v1.0.1`.
