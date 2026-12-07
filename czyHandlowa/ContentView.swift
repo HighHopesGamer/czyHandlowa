@@ -13,11 +13,6 @@ struct ContentView: View {
                          appearance: $appearance, language: $language)
         }
         .environment(\.locale, L10n.locale(for: code))
-        .task {
-            // Po chwili od pokazania ekranu – systemowa prośba o zgodę na sobotnie powiadomienia (tylko raz).
-            try? await Task.sleep(for: .seconds(1))
-            await NotificationScheduler.requestAuthorizationIfNeeded()
-        }
         .onAppear {
             appearance.apply()
             DebugClock.applyOrientation()
