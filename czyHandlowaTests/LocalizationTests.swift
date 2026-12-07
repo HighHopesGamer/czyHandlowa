@@ -64,8 +64,7 @@ struct LocalizationTests {
         "next.trading.short", "list.title", "widget.sunday", "widget.description", "settings",
         "appearance", "appearance.automatic", "appearance.light", "appearance.dark", "language",
         "language.automatic", "notifications.toggle", "notifications.caption", "notifications.denied",
-        "notifications.openSettings", "privacy", "primer.title", "primer.body", "primer.enable",
-        "primer.later",
+        "notifications.openSettings", "privacy",
     ] + (1...10).map { "notification.open.\($0)" } + (1...10).map { "notification.closed.\($0)" }
 
     @Test("Każdy klucz ma tłumaczenie w każdym języku", arguments: AppLanguage.supportedCodes)

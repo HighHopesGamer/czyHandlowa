@@ -12,7 +12,7 @@ WHAT'S NEW
 4. Saturday reminder: an optional LOCAL notification every Saturday at 10:00 telling whether shops in Poland are open the next day. Notifications are scheduled on the device with UNCalendarNotificationTrigger – no server, no push tokens, no data collected (App Privacy: Data Not Collected is unchanged).
 
 HOW TO TEST
-- On first launch a small card explains the Saturday reminder; tap "Turn on" to see the system permission prompt (or "Not now").
+- The app does not show a permission prompt on launch: it requests provisional authorization, so Saturday reminders are delivered quietly to Notification Center and iOS itself asks whether to keep them. Turning the "Saturday reminders" switch off and on in the settings pop-up shows the standard system permission prompt.
 - Tap the gear icon (top right): Appearance (Automatic / Light / Dark), Language (menu), Saturday reminders (switch), Privacy Policy (opens Safari).
 - Change the language to e.g. English or Deutsch – all texts, dates and the widget update immediately.
 - Rotate the device to landscape (or use an iPad) to see the two-column layout with the list of trading Sundays.
@@ -25,11 +25,11 @@ The app works fully offline, has no accounts, no ads and no tracking. A screen r
 
 Przy wersji 1.0 Apple prosiło o nagranie z fizycznego urządzenia – dołącz nowe w polu „Attachment”.
 
-1. Ekran główny iPhone'a z widgetem „czy handlowa” (średni lub duży). Przed nagraniem: *Ustawienia → Centrum sterowania → Nagrywanie ekranu*. Usuń aplikację i zainstaluj build z TestFlight albo z Xcode, żeby pojawiła się karta o powiadomieniach.
-2. Uruchom aplikację: widać status niedzieli; po chwili pojawia się karta „Przypomnienie w sobotę” → stuknij **Włącz** → systemowa prośba → **Pozwól**.
+1. Ekran główny iPhone'a z widgetem „czy handlowa” (średni lub duży). Przed nagraniem: *Ustawienia → Centrum sterowania → Nagrywanie ekranu*. Usuń aplikację i zainstaluj build z TestFlight albo z Xcode, żeby zgoda na powiadomienia była „od zera”.
+2. Uruchom aplikację: widać status niedzieli (bez żadnego pytania o powiadomienia).
 3. Stuknij zębatkę: pokaż Wygląd (przełącz na Ciemny i z powrotem na Automatyczny).
 4. W menu Język wybierz **English** – teksty zmieniają się od razu. Potem **Deutsch**, na koniec wróć do **Automatyczny**.
-5. Pokaż przełącznik „Powiadomienia w sobotę” (wyłącz i włącz).
+5. Pokaż przełącznik „Powiadomienia w sobotę”: wyłącz i włącz – pojawi się systemowa prośba → **Pozwól**.
 6. Stuknij **Polityka prywatności** – otwiera się Safari, wróć do aplikacji.
 7. Obróć telefon do poziomu: lista niedziel handlowych po lewej, status po prawej; przewiń listę. Wróć do pionu.
 8. Wyjdź na ekran główny i pokaż widget (najlepiej po zmianie języka na English – widget też jest po angielsku).

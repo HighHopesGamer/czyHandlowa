@@ -134,7 +134,7 @@ struct SettingsPopover: View {
             }
             notificationsEnabled = isOn
             Task {
-                if isOn && authorization == .notDetermined {
+                if isOn && (authorization == .notDetermined || authorization == .provisional) {
                     await NotificationScheduler.requestAuthorization()
                 } else {
                     await NotificationScheduler.reschedule()

@@ -6,7 +6,6 @@ import UserNotifications
 nonisolated enum SaturdayReminder {
     static let enabledKey = "saturdayNotifications"
     static let assignmentsKey = "saturdayNotificationVariants"
-    static let primerShownKey = "saturdayNotificationPrimerShown"
     static let identifierPrefix = "saturday-"
     static let hour = 10
     static let weeksAhead = 12
@@ -97,12 +96,18 @@ enum NotificationScheduler {
         status == .authorized || status == .provisional || status == .ephemeral
     }
 
-    /// Prośba o zgodę systemu. Zwraca, czy powiadomienia są dozwolone.
+    /// Pełna zgoda (systemowe okienko) – tylko gdy użytkownik sam włączy przełącznik w ustawieniach.
     @discardableResult
     static func requestAuthorization() async -> Bool {
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         await reschedule()
         return granted
+    }
+
+    /// Zgoda tymczasowa (provisional) – bez okienka; powiadomienia trafiają po cichu do Centrum powiadomień,
+    /// a iOS sam zapyta przy pierwszym z nich, czy je zachować.
+    private static func requestProvisionalAuthorization() async {
+        _ = try? await center.requestAuthorization(options: [.alert, .sound, .provisional])
     }
 
     /// Usuwa zaplanowane sobotnie powiadomienia i planuje je od nowa w bieżącym języku.
@@ -111,7 +116,11 @@ enum NotificationScheduler {
         let ours = pending.map(\.identifier).filter { $0.hasPrefix(SaturdayReminder.identifierPrefix) || $0 == debugIdentifier }
         center.removePendingNotificationRequests(withIdentifiers: ours)
 
-        guard SaturdayReminder.isEnabled, isAllowed(await authorizationStatus()) else { return }
+        guard SaturdayReminder.isEnabled else { return }
+        if await authorizationStatus() == .notDetermined {
+            await requestProvisionalAuthorization()
+        }
+        guard isAllowed(await authorizationStatus()) else { return }
 
         let defaults = AppGroup.defaults
         let existing = defaults.dictionary(forKey: SaturdayReminder.assignmentsKey) as? [String: Int] ?? [:]

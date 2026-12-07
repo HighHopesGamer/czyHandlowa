@@ -63,7 +63,7 @@ Folder `docs/` zawiera strony publikowane przez GitHub Pages, wymagane przez App
 4. Uruchom aplikację (⌘R). Testy jednostkowe (Swift Testing): ⌘U albo
    `xcodebuild -project czyHandlowa.xcodeproj -scheme czyHandlowa -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' test`.
 
-W buildzie Debug są parametry startowe pomocne przy zrzutach ekranu: `-debugDate 2026-11-25` (udawana data), `-debugOrientation landscape`, `-debugShowSettings YES`, `-noPrimer YES` (bez karty o powiadomieniach).
+W buildzie Debug są parametry startowe pomocne przy zrzutach ekranu: `-debugDate 2026-11-25` (udawana data), `-debugOrientation landscape`, `-debugShowSettings YES`.
 
 Na fizycznym iPhonie trzeba włączyć Tryb dewelopera (*Ustawienia → Prywatność i ochrona → Tryb dewelopera*). Przy darmowym koncie aplikacja działa przez 7 dni, potem trzeba ją wgrać ponownie.
 
