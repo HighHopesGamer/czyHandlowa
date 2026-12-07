@@ -3,7 +3,7 @@
 Limity: nazwa ≤ 30, podtytuł ≤ 30, tekst promocyjny ≤ 170, opis ≤ 4000, słowa kluczowe ≤ 100 (po przecinkach, bez spacji), „What's New” ≤ 4000.
 Liczba znaków w nawiasie przy każdym polu – policzona skryptem (`count.py` w tym folderze).
 
-> **Uwaga o nazwie:** zgodnie z Twoją decyzją w językach obcych nazwa to tłumaczenie w stylu „Sunday trading in Poland”, a pod ikoną zostaje „czy handlowa”. Apple zaleca, by nazwa pod ikoną była podobna do nazwy w sklepie. Jeśli recenzent się do tego przyczepi, użyj wariantu z marką, podanego pod każdą nazwą (mieści się w 30 znakach).
+> **Uwaga o nazwie:** nazwy w stylu „Sunday trading in Poland” były już zajęte w App Store, dlatego we wszystkich językach obcych użyto wariantu z marką „czy handlowa: …” (≤ 30 znaków). Pod ikoną zostaje „czy handlowa”.
 
 ---
 
@@ -84,9 +84,9 @@ Uwaga: w niedziele niehandlowe część sklepów (np. małe sklepy prowadzone pr
 
 ### Name
 ```
-Sunday trading in Poland
+czy handlowa: Sunday trading
 ```
-Wariant z marką: `czy handlowa: Sunday trading`
+(Pierwotnie „Sunday trading in Poland” – nazwa zajęta w App Store, użyto wariantu z marką.)
 
 ### Subtitle
 ```
@@ -160,9 +160,9 @@ Note: on non-trading Sundays some shops (e.g. small owner-run shops, petrol stat
 
 ### Name
 ```
-Sonntagshandel in Polen
+czy handlowa: Sonntagshandel
 ```
-Wariant z marką: `czy handlowa: Sonntagshandel`
+(Pierwotnie „Sonntagshandel in Polen” – nazwa zajęta w App Store, użyto wariantu z marką.)
 
 ### Untertitel
 ```
@@ -236,9 +236,9 @@ Hinweis: An Sonntagen mit Handelsverbot dürfen manche Geschäfte (z. B. kleine,
 
 ### Název
 ```
-Obchodní neděle v Polsku
+czy handlowa: neděle v Polsku
 ```
-Wariant z marką: `czy handlowa: neděle v Polsku`
+(Pierwotnie „Obchodní neděle v Polsku” – nazwa zajęta w App Store, użyto wariantu z marką.)
 
 ### Podtitul
 ```
@@ -312,9 +312,9 @@ Poznámka: v neděle se zákazem prodeje mohou mít některé obchody (např. ma
 
 ### Názov
 ```
-Nákupné nedele v Poľsku
+czy handlowa: nedele v Poľsku
 ```
-Wariant z marką: `czy handlowa: nedele v Poľsku`
+(Pierwotnie „Nákupné nedele v Poľsku” – nazwa zajęta w App Store, użyto wariantu z marką.)
 
 ### Podtitul
 ```
@@ -388,9 +388,9 @@ Poznámka: v nedele so zákazom predaja môžu mať niektoré obchody (napr. mal
 
 ### Назва
 ```
-Торгові неділі в Польщі
+czy handlowa: неділі в Польщі
 ```
-Wariant z marką: `czy handlowa: неділі в Польщі`
+(Pierwotnie „Торгові неділі в Польщі” – nazwa zajęta w App Store, użyto wariantu z marką.)
 
 ### Підзаголовок
 ```
