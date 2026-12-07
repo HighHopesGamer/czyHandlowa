@@ -1,6 +1,6 @@
 # czy handlowa
 
-Prosta aplikacja na iPhone'a, która odpowiada na jedno pytanie: **czy najbliższa niedziela w Polsce jest handlowa?**
+Prosta aplikacja na iPhone'a i iPada, która odpowiada na jedno pytanie: **czy najbliższa niedziela w Polsce jest handlowa?**
 
 Po otwarciu aplikacja pokazuje status najbliższej niedzieli i datę następnej niedzieli handlowej. Kolor tła od razu podpowiada odpowiedź: pastelowa zieleń oznacza, że sklepy będą otwarte, a głęboka czerwień, że obowiązuje zakaz handlu.
 
@@ -10,11 +10,16 @@ Po otwarciu aplikacja pokazuje status najbliższej niedzieli i datę następnej 
 - **Następna niedziela handlowa.** Data i informacja, za ile dni wypada.
 - **Kolorowe tło.** Zielone przy niedzieli handlowej, czerwone przy zakazie.
 - **Zmieniająca się ikona.** Aplikacja przełącza ikonę na zieloną (torba z ptaszkiem) lub czerwoną (torba z krzyżykiem) zależnie od statusu.
-- **Widget na ekran główny** w trzech rozmiarach:
+- **Widget na ekran główny** w czterech rozmiarach:
   - mały: status najbliższej niedzieli,
   - średni: status i następna niedziela handlowa,
-  - duży: status i lista pięciu najbliższych niedziel handlowych.
-- **Tryb ciemny.** Ciemna zieleń i ciemna czerwień w aplikacji i widgecie. Przycisk ustawień (zębatka) w prawym górnym rogu pozwala wybrać tryb: Automatyczny (domyślny, zgodny z systemem), Jasny lub Ciemny. Widget respektuje wybór z aplikacji (wspólne ustawienia przez App Group).
+  - duży: status i lista pięciu najbliższych niedziel handlowych,
+  - bardzo duży (iPad): status i lista dziesięciu niedziel w dwóch kolumnach.
+- **Sześć języków** (od 1.0.2): polski (domyślny), angielski, niemiecki, czeski, słowacki i ukraiński. „Automatyczny” = język telefonu, jeśli jest obsługiwany, w przeciwnym razie polski. Wybór w pop-upie ustawień działa od razu, także w widgecie, powiadomieniach i nazwach miesięcy.
+- **iPad, iPhone Duo i tryb poziomy** (od 1.0.2): gdy okno ma co najmniej 600 pt szerokości, po lewej pojawia się przewijana lista niedziel handlowych do końca przyszłego roku, a po prawej status. Układ zależy tylko od dostępnej przestrzeni, więc reaguje na obrót, Split View i składanie iPhone Duo.
+- **Powiadomienie w sobotę o 10:00** (od 1.0.2): lokalne powiadomienie z jednym z 10 wariantów treści, zależnie od tego, czy jutro sklepy są otwarte. Planowane na 12 sobót naprzód (bez serwera), odnawiane przy każdym otwarciu aplikacji, zmianie języka i przełącznika.
+- **Tryb ciemny.** Ciemna zieleń i ciemna czerwień w aplikacji i widgecie.
+- **Ustawienia pod zębatką** w prawym górnym rogu: Wygląd (Automatyczny / Jasny / Ciemny), Język, Powiadomienia w sobotę i link do polityki prywatności. Wybory są zapamiętane i współdzielone z widgetem (App Group).
 - **Działa całkowicie offline.** Nie wymaga internetu ani zewnętrznego API.
 
 ## Jak liczone są niedziele handlowe
@@ -39,14 +44,14 @@ Data Wielkanocy jest wyznaczana algorytmem Meeusa/Jonesa/Butchera. Wyniki zgadza
 
 ## Wymagania
 
-- iPhone z iOS 26.0 lub nowszym (aplikacja działa tylko na iPhonie, w orientacji pionowej)
+- iPhone lub iPad z iOS 26.0 lub nowszym (pion i poziom)
 - Xcode 27
 
 ## Strony aplikacji
 
 Folder `docs/` zawiera strony publikowane przez GitHub Pages, wymagane przez App Store:
 
-- [Polityka prywatności](https://highhopesgamer.github.io/czyHandlowa/privacy.html) – link jest też w aplikacji
+- [Polityka prywatności](https://highhopesgamer.github.io/czyHandlowa/privacy.html) – link jest też w pop-upie ustawień
 - [Wsparcie](https://highhopesgamer.github.io/czyHandlowa/support.html)
 
 ## Uruchomienie
@@ -55,7 +60,10 @@ Folder `docs/` zawiera strony publikowane przez GitHub Pages, wymagane przez App
 2. W **Signing & Capabilities** wybierz swój Team (Apple ID). Wystarczy darmowe konto.
    Jeśli budujesz projekt na własnym koncie, zmień też identyfikatory `com.bartoszholecko.czyhandlowa` (aplikacja) i `com.bartoszholecko.czyhandlowa.widget` (widget) na własne. Identyfikator widgetu musi zaczynać się od identyfikatora aplikacji.
 3. Wybierz schemat **czyHandlowa** i symulator albo podłączonego iPhone'a.
-4. Uruchom aplikację (⌘R).
+4. Uruchom aplikację (⌘R). Testy jednostkowe (Swift Testing): ⌘U albo
+   `xcodebuild -project czyHandlowa.xcodeproj -scheme czyHandlowa -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' test`.
+
+W buildzie Debug są parametry startowe pomocne przy zrzutach ekranu: `-debugDate 2026-11-25` (udawana data), `-debugOrientation landscape`, `-debugShowSettings YES`, `-noPrimer YES` (bez karty o powiadomieniach).
 
 Na fizycznym iPhonie trzeba włączyć Tryb dewelopera (*Ustawienia → Prywatność i ochrona → Tryb dewelopera*). Przy darmowym koncie aplikacja działa przez 7 dni, potem trzeba ją wgrać ponownie.
 
@@ -68,7 +76,8 @@ czyHandlowa/
 │   ├── ContentView.swift     # główny ekran
 │   ├── AppIconManager.swift  # przełączanie ikony czerwona/zielona
 │   ├── AppLinks.swift        # adresy polityki prywatności i wsparcia
-│   ├── AppearanceSettings.swift # pop-up wyboru trybu wyglądu
+│   ├── AppearanceSettings.swift # pop-up ustawień: wygląd, język, powiadomienia, polityka
+│   ├── SaturdayReminder.swift   # plan i planowanie sobotnich powiadomień
 │   └── Assets.xcassets       # ikony AppIcon (zielona, domyślna) i AppIconRed (czerwona)
 ├── czyHandlowaWidget/        # widget na ekran główny
 │   ├── czyHandlowaWidget.swift
@@ -76,7 +85,11 @@ czyHandlowa/
 ├── Shared/                   # kod wspólny dla aplikacji i widgetu
 │   ├── TradingSundays.swift  # reguły i wyliczanie niedziel handlowych
 │   ├── AppearanceMode.swift  # tryb wyglądu i wspólne ustawienia (App Group)
+│   ├── AppLanguage.swift     # wybór języka i tłumaczenia (L10n)
+│   ├── Localizable.xcstrings # String Catalog: pl, en, de, cs, sk, uk
 │   └── Theme.swift           # kolory i symbole
+├── czyHandlowaTests/         # testy jednostkowe (reguły, języki, powiadomienia)
+├── AppStoreScreenshots/      # zrzuty i teksty do App Store (poza aplikacją)
 └── docs/                     # strony WWW: polityka prywatności, wsparcie
 ```
 
